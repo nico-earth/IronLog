@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IronLog</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_history">History</string>
+    <string name="tab_progress">Progress</string>
+    <string name="tab_library">Library</string>
+    <string name="tab_food">Food</string>
+    <string name="channel_rest_timer">Rest timer</string>
+    <string name="channel_rest_timer_desc">Ongoing countdown between sets</string>
+    <string name="channel_rest_done">Rest finished</string>
+    <string name="channel_rest_done_desc">Alert when the rest period is over</string>
+    <string name="notif_rest_title">Rest</string>
+    <string name="notif_rest_done_title">Rest over: next set!</string>
+    <string name="notif_action_add30">+30 s</string>
+    <string name="notif_action_skip">Skip</string>
+    <string name="channel_run">Run tracking</string>
+    <string name="channel_run_desc">Ongoing notification while a GPS run is recorded</string>
+    <string name="channel_workout">Workout</string>
+    <string name="channel_workout_desc">When a workout left open past the max duration is closed</string>
+    <string name="channel_ai_review">Weekly review</string>
+    <string name="channel_ai_review_desc">When your AI weekly review is ready (only if turned on)</string>
+    <string name="notif_run_title">Run</string>
+    <string name="notif_run_paused">Paused</string>
+    <string name="notif_action_pause">Pause</string>
+    <string name="notif_action_resume">Resume</string>
+    <string name="notif_action_stop">Stop</string>
+    <string name="widget_loading">IronLog</string>
+    <string name="widget_description">Next workout from your program, one tap to start</string>
+    <string name="tile_rest_timer">Rest timer</string>
+</resources>

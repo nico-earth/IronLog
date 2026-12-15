@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F13.6: Android Auto Backup (Android 12+). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="." />
+        <include domain="file" path="datastore/" />
+    </cloud-backup>
+    <!-- Phone-to-phone transfer has no size limit: own exercise photos go along (cloud backup is capped at 25 MB). -->
+    <device-transfer>
+        <include domain="database" path="." />
+        <include domain="file" path="datastore/" />
+        <include domain="file" path="exercise_photos/" />
+    </device-transfer>
+</data-extraction-rules>

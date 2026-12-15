@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GPS / battery texts (SPEC F7.3, F7.4). One UI menu names change between versions, so the Samsung steps are
+  worded loosely and kept here in one file for easy edits.
+-->
+<resources>
+    <string name="gps_perm_title">Location for runs</string>
+    <string name="gps_perm_body">IronLog records your route with GPS while a run is in progress, including with the screen off. It only asks for location \"while using the app\": the run notification keeps that access during the run. Nothing leaves your phone.</string>
+    <string name="gps_perm_denied">Location is off for IronLog, so runs can\'t be recorded. Turn it on in the app\'s settings: Permissions → Location → Allow only while using the app, and Use precise location.</string>
+    <string name="gps_notif_body">Allow notifications so the run shows its time, distance and Pause/Stop buttons on the lock screen. Without them the run still records.</string>
+
+    <string name="battery_title">Keep runs recording</string>
+    <string name="battery_body">Android may stop apps in the background to save battery. To keep long runs recording with the screen off, allow IronLog to run without battery restrictions. You\'ll be asked once.</string>
+    <string name="battery_power_save">Power saving is on. It can make GPS less accurate or pause tracking. Turn it off for the run if you can.</string>
+
+    <string name="samsung_title">Samsung checklist</string>
+    <string name="samsung_intro">Samsung phones add their own sleeping-apps layer on top of Android. Do these once so long runs keep recording. Menu names differ slightly between One UI versions.</string>
+    <string name="samsung_step1">App info → Battery → choose Unrestricted.</string>
+    <string name="samsung_step2">Settings → Battery (or Battery and device care) → Background usage limits → Never sleeping apps → add IronLog. Make sure it isn\'t in Sleeping apps or Deep sleeping apps.</string>
+    <string name="samsung_step3">Optional: in the same screen, turn off Put unused apps to sleep (or just rely on step 2).</string>
+    <string name="samsung_step4">Settings → Location → Location services → turn on Improve accuracy (Wi-Fi and Bluetooth scanning).</string>
+    <string name="samsung_step5">Turn Power saving off during runs. IronLog warns you at the start of a run when it\'s on.</string>
+    <string name="samsung_more">More details: dontkillmyapp.com/samsung</string>
+</resources>
