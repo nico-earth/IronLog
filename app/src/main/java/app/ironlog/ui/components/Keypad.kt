@@ -2,6 +2,7 @@ package app.ironlog.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -145,7 +146,7 @@ fun KeypadSheet(
             Text(request.title, style = MaterialTheme.typography.titleMedium)
             header()
             val shown = if (request.mode.isTime) KeypadLogic.durationLabel(text) else text.ifEmpty { "–" }
-            Text(
+            FitText(
                 "$shown ${request.unitLabel}".trim(),
                 style = BigNumberStyle,
                 color = if (fresh) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
@@ -173,12 +174,18 @@ fun KeypadSheet(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                 if (request.sameAsPrevious != null) {
-                    OutlinedButton(onClick = { update(request.sameAsPrevious) }, modifier = Modifier.weight(1f).height(56.dp)) {
-                        Text("Same as previous")
+                    OutlinedButton(onClick = {
+                        update(request.sameAsPrevious)
+                    }, modifier = Modifier.weight(1f).height(56.dp), contentPadding = TightPadding) {
+                        FitText("Same as previous")
                     }
                 }
-                FilledTonalButton(onClick = if (request.hasNext) onNext else onDone, modifier = Modifier.weight(1f).height(56.dp)) {
-                    Text(if (request.hasNext) "Next" else doneLabel, style = MaterialTheme.typography.titleMedium)
+                FilledTonalButton(
+                    onClick = if (request.hasNext) onNext else onDone,
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    contentPadding = TightPadding
+                ) {
+                    FitText(if (request.hasNext) "Next" else doneLabel, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -224,6 +231,9 @@ private fun DigitPad(request: KeypadRequest, text: String, fresh: Boolean, onTex
     }
 }
 
+/** Keys are narrow: the buttons' usual side padding would leave too little room for "Clear" with a large font. */
+private val TightPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+
 @Composable
 private fun RowScope.KeyButton(label: String, onClick: () -> Unit, tonal: Boolean = false, enabled: Boolean = true, icon: Boolean = false) {
     val mod = Modifier.weight(1f).height(64.dp)
@@ -232,15 +242,15 @@ private fun RowScope.KeyButton(label: String, onClick: () -> Unit, tonal: Boolea
         return
     }
     if (tonal) {
-        FilledTonalButton(onClick = onClick, enabled = enabled, modifier = mod) {
-            Text(label, style = MaterialTheme.typography.titleMedium)
+        FilledTonalButton(onClick = onClick, enabled = enabled, modifier = mod, contentPadding = TightPadding) {
+            FitText(label, style = MaterialTheme.typography.titleMedium)
         }
     } else {
-        OutlinedButton(onClick = onClick, enabled = enabled, modifier = mod) {
+        OutlinedButton(onClick = onClick, enabled = enabled, modifier = mod, contentPadding = TightPadding) {
             if (icon) {
                 Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = "Backspace")
             } else {
-                Text(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.align(Alignment.CenterVertically))
+                FitText(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.align(Alignment.CenterVertically))
             }
         }
     }

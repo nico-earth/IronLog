@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
@@ -21,6 +23,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,10 +33,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import app.ironlog.domain.model.Equipment
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,6 +54,35 @@ fun BackTopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Uni
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
         },
         actions = { actions() },
+    )
+}
+
+/**
+ * Text that shrinks to fit its space instead of wrapping or being cut. It starts at the style's size, which follows
+ * the phone's font size, and only goes smaller when the text doesn't fit (narrow phones, large fonts).
+ */
+@Composable
+fun FitText(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign = TextAlign.Unspecified,
+    fontWeight: FontWeight? = null,
+    maxLines: Int = 1,
+    minSize: TextUnit = 10.sp,
+) {
+    val ink = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
+    val size = if (style.fontSize.isSpecified) style.fontSize else LocalTextStyle.current.fontSize
+    val min = if (size.value < minSize.value) size else minSize
+    BasicText(
+        text,
+        modifier,
+        style = style.merge(color = ink, textAlign = textAlign, fontWeight = fontWeight),
+        overflow = TextOverflow.Ellipsis,
+        softWrap = maxLines > 1,
+        maxLines = maxLines,
+        autoSize = TextAutoSize.StepBased(minFontSize = min, maxFontSize = size, stepSize = 0.5.sp),
     )
 }
 

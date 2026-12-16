@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -143,7 +144,7 @@ fun MacroPieRow(n: Nutrients, size: Dp, modifier: Modifier = Modifier, surface: 
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                        modifier = Modifier.size(width = 64.dp, height = 20.dp),
+                        modifier = Modifier.widthIn(min = 64.dp),
                     )
                 }
             }

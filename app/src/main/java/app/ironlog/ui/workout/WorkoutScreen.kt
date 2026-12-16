@@ -86,12 +86,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -106,6 +109,7 @@ import app.ironlog.ui.cardio.CardioExtrasSheet
 import app.ironlog.ui.cardio.cardioPaceText
 import app.ironlog.ui.components.BigButton
 import app.ironlog.ui.components.ConfirmDialog
+import app.ironlog.ui.components.FitText
 import app.ironlog.ui.components.KeypadSheet
 import app.ironlog.ui.format.Fmt
 import app.ironlog.ui.picker.ExercisePickerSheet
@@ -197,11 +201,16 @@ fun WorkoutScreen(
                 title = { WorkoutHeader(state) },
                 actions = {
                     val allCollapsed = state.cards.isNotEmpty() && state.collapsed.size == state.cards.size
-                    IconButton(onClick = { if (allCollapsed) vm.expandAll() else vm.collapseAll() }) {
-                        Icon(
-                            if (allCollapsed) Icons.Default.UnfoldMore else Icons.Default.UnfoldLess,
-                            contentDescription = if (allCollapsed) "Expand all exercises" else "Collapse all exercises",
-                        )
+                    // On a narrow phone with a large font the header needs this room; ⋮ has the same actions.
+                    val roomy =
+                        LocalConfiguration.current.screenWidthDp >= ROOMY_WIDTH_DP && LocalDensity.current.fontScale <= ROOMY_FONT_SCALE
+                    if (roomy) {
+                        IconButton(onClick = { if (allCollapsed) vm.expandAll() else vm.collapseAll() }) {
+                            Icon(
+                                if (allCollapsed) Icons.Default.UnfoldMore else Icons.Default.UnfoldLess,
+                                contentDescription = if (allCollapsed) "Expand all exercises" else "Collapse all exercises",
+                            )
+                        }
                     }
                     Button(onClick = { onFinish(vm.sessionId) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Finish") }
                     Box {
@@ -436,7 +445,7 @@ private fun WorkoutHeader(state: WorkoutUiState) {
     val session = state.session ?: return
     Column {
         Text(session.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(
+        FitText(
             "${Fmt.duration(
                 (now - session.startedAt) / 1000
             )} · ${Fmt.volume(state.volumeKg, state.settings.unitWeight)} · ${Fmt.count(state.setsDone, "set")}",
@@ -508,12 +517,12 @@ private fun ExerciseCard(
                         card.supersetLabel?.let {
                             Text("Superset $it", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         }
-                        Text(
+                        FitText(
                             card.name,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            minSize = 13.sp,
                         )
                         val sub = when {
                             card.se.isSwappedOut -> "Partially done → swapped"
@@ -720,17 +729,27 @@ private fun RestBar(rest: RestTimerState, onAdd: (Int) -> Unit, onSkip: () -> Un
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Rest", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(Fmt.duration((remaining + 999) / 1000), style = BigNumberStyle)
+                    FitText(Fmt.duration((remaining + 999) / 1000), style = BigNumberStyle, minSize = 20.sp)
                 }
-                FilledTonalButton(onClick = { onAdd(-15) }, modifier = Modifier.heightIn(min = 56.dp)) { Text("−15") }
+                FilledTonalButton(onClick = {
+                    onAdd(-15)
+                }, modifier = Modifier.heightIn(min = 56.dp), contentPadding = RestButtonPadding) { Text("−15") }
                 Spacer(Modifier.size(8.dp))
-                FilledTonalButton(onClick = { onAdd(15) }, modifier = Modifier.heightIn(min = 56.dp)) { Text("+15") }
+                FilledTonalButton(onClick = {
+                    onAdd(15)
+                }, modifier = Modifier.heightIn(min = 56.dp), contentPadding = RestButtonPadding) { Text("+15") }
                 Spacer(Modifier.size(8.dp))
-                Button(onClick = onSkip, modifier = Modifier.heightIn(min = 56.dp)) { Text("Skip") }
+                Button(onClick = onSkip, modifier = Modifier.heightIn(min = 56.dp), contentPadding = RestButtonPadding) { Text("Skip") }
             }
         }
     }
 }
+
+private const val ROOMY_WIDTH_DP = 380
+private const val ROOMY_FONT_SCALE = 1.15f
+
+/** Narrower than the buttons' default, so the time keeps room on narrow phones with a large font. */
+private val RestButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 
 @Composable
 fun HistoryBlock(sets: List<ExerciseHistoryRow>, unit: WeightUnit) {

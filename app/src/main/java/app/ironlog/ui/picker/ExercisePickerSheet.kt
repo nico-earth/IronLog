@@ -44,6 +44,7 @@ import app.ironlog.domain.calc.PickerTab
 import app.ironlog.domain.model.Equipment
 import app.ironlog.domain.model.MuscleGroup
 import app.ironlog.ui.components.BigButton
+import app.ironlog.ui.components.FitText
 import app.ironlog.ui.components.equipmentIcon
 
 private val MuscleChips =
@@ -84,7 +85,7 @@ fun ExercisePickerSheet(
             OutlinedTextField(
                 value = query,
                 onValueChange = vm::setQuery,
-                placeholder = { Text("Search all exercises") },
+                placeholder = { Text("Search all exercises", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -110,7 +111,7 @@ fun ExercisePickerSheet(
             if (input.query.isBlank()) {
                 PrimaryTabRow(selectedTabIndex = input.tab.ordinal) {
                     PickerTab.entries.forEach { t ->
-                        Tab(selected = t == input.tab, onClick = { vm.setTab(t) }, text = { Text(t.label) })
+                        Tab(selected = t == input.tab, onClick = { vm.setTab(t) }, text = { FitText(t.label) })
                     }
                 }
             }

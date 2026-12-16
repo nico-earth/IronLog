@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -42,6 +44,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -67,6 +70,7 @@ import app.ironlog.ui.body.BodyScreen
 import app.ironlog.ui.body.CaliperScreen
 import app.ironlog.ui.cardio.CardioEntryScreen
 import app.ironlog.ui.components.ConfirmDialog
+import app.ironlog.ui.components.FitText
 import app.ironlog.ui.food.FoodDetailScreen
 import app.ironlog.ui.food.FoodImportScreen
 import app.ironlog.ui.food.FoodNav
@@ -105,6 +109,7 @@ import app.ironlog.ui.nav.FoodPickerRoute
 import app.ironlog.ui.nav.FoodRoute
 import app.ironlog.ui.nav.GpsDiagnosticsRoute
 import app.ironlog.ui.nav.HealthConnectRoute
+import app.ironlog.ui.nav.HealthNoticeRoute
 import app.ironlog.ui.nav.HistoryRoute
 import app.ironlog.ui.nav.HomeRoute
 import app.ironlog.ui.nav.JefitImportRoute
@@ -125,7 +130,6 @@ import app.ironlog.ui.nav.RecipeEditorRoute
 import app.ironlog.ui.nav.RoutineEditorRoute
 import app.ironlog.ui.nav.RoutinePreviewRoute
 import app.ironlog.ui.nav.RunDetailRoute
-import app.ironlog.ui.nav.HealthNoticeRoute
 import app.ironlog.ui.nav.SamsungChecklistRoute
 import app.ironlog.ui.nav.SessionDetailRoute
 import app.ironlog.ui.nav.SettingsRoute
@@ -144,9 +148,9 @@ import app.ironlog.ui.run.LiveRunScreen
 import app.ironlog.ui.run.PreRunScreen
 import app.ironlog.ui.run.RunDetailScreen
 import app.ironlog.ui.run.SamsungChecklistScreen
+import app.ironlog.ui.settings.BackupScreen
 import app.ironlog.ui.settings.HealthNoticeGate
 import app.ironlog.ui.settings.HealthNoticeScreen
-import app.ironlog.ui.settings.BackupScreen
 import app.ironlog.ui.settings.PlateCalculatorScreen
 import app.ironlog.ui.settings.PlatesScreen
 import app.ironlog.ui.settings.SettingsScreen
@@ -255,15 +259,20 @@ fun IronLogRoot(vm: RootViewModel = hiltViewModel()) {
     val inWorkout = dest?.hasRoute(WorkoutRoute::class) == true || dest?.hasRoute(FinishRoute::class) == true
     val inRun = dest?.hasRoute(LiveRunRoute::class) == true
 
+    val onboarding = dest?.hasRoute(OnboardingRoute::class) == true
+    val run = state.run?.takeIf { !inRun && !onboarding }
+    val active = state.active?.takeIf { !inWorkout && !inRun && !onboarding }
+
     Scaffold(
         bottomBar = {
-            Column {
-                val run = state.run
-                if (run != null && !inRun && dest?.hasRoute(OnboardingRoute::class) != true) {
+            // Without the tabs, the mini-bars sit at the screen's bottom edge: keep them above the system's
+            // navigation buttons (NavigationBar does this itself).
+            val lift = !onTopTab && (run != null || active != null)
+            Column(if (lift) Modifier.navigationBarsPadding() else Modifier) {
+                if (run != null) {
                     RunMiniBar(run, settings.unitDistance, onClick = { nav.navigate(LiveRunRoute) { launchSingleTop = true } })
                 }
-                val active = state.active
-                if (active != null && !inWorkout && !inRun && dest?.hasRoute(OnboardingRoute::class) != true) {
+                if (active != null) {
                     WorkoutMiniBar(active, state.rest, onClick = {
                         nav.navigate(WorkoutRoute(active.sessionId)) { launchSingleTop = true }
                     })
@@ -272,7 +281,8 @@ fun IronLogRoot(vm: RootViewModel = hiltViewModel()) {
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = start, modifier = Modifier.padding(padding)) {
+        // Mark the bars' space as used, so the screens' own Scaffolds and top bars don't add it a second time.
+        NavHost(nav, startDestination = start, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
             graph(nav)
         }
     }
@@ -293,7 +303,7 @@ private fun BottomNav(nav: NavHostController, dest: androidx.navigation.NavDesti
                 selected = selected,
                 onClick = { nav.openTab(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(stringResource(tab.label)) },
+                label = { FitText(stringResource(tab.label), minSize = 9.sp) },
             )
         }
     }

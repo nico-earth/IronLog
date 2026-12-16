@@ -70,6 +70,7 @@ import app.ironlog.domain.model.PastSet
 import app.ironlog.domain.model.SetType
 import app.ironlog.domain.model.TrackingType
 import app.ironlog.domain.model.WeightUnit
+import app.ironlog.ui.components.FitText
 import app.ironlog.ui.components.KeypadMode
 import app.ironlog.ui.format.Fmt
 import app.ironlog.ui.theme.NumberStyle
@@ -240,23 +241,21 @@ fun SetRow(
             ) {
                 TypeBadge(badge, set.setType, set.isPr, onType)
                 Column(Modifier.weight(1.2f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
+                    FitText(
                         previous,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        minSize = 11.sp,
                     )
                     // Why the prefill changed (progression rule, SPEC F12.4); gone once the set is done or edited.
                     val hint = set.hint
                     if (hint != null && !set.isCompleted) {
-                        Text(
+                        FitText(
                             hint,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            minSize = 9.sp,
                         )
                     }
                 }
@@ -319,14 +318,13 @@ private fun SideLine(side: String, previous: String, cells: @Composable RowScope
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,
         )
-        Text(
+        FitText(
             previous,
             Modifier.weight(1.2f),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            minSize = 11.sp,
         )
         cells()
     }

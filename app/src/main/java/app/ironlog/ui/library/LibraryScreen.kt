@@ -134,7 +134,7 @@ fun LibraryScreen(onOpenExercise: (Long) -> Unit, onCreate: () -> Unit, vm: Libr
             OutlinedTextField(
                 value = query,
                 onValueChange = vm::setQuery,
-                placeholder = { Text("Search exercises") },
+                placeholder = { Text("Search exercises", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {

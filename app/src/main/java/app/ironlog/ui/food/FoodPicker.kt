@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -65,6 +66,7 @@ import app.ironlog.domain.model.FoodSettings
 import app.ironlog.ui.components.BackTopBar
 import app.ironlog.ui.components.BigButton
 import app.ironlog.ui.components.EmptyState
+import app.ironlog.ui.components.FitText
 import app.ironlog.ui.format.Fmt
 
 /**
@@ -131,7 +133,7 @@ private fun Browse(input: PickerInput, vm: FoodPickerViewModel, onClose: () -> U
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (input.selected.isNotEmpty()) {
-                BigButton("Add ${input.selected.size}", vm::addSelected, Modifier.fillMaxWidth().padding(16.dp))
+                BigButton("Add ${input.selected.size}", vm::addSelected, Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp))
             }
         },
     ) { padding ->
@@ -140,7 +142,7 @@ private fun Browse(input: PickerInput, vm: FoodPickerViewModel, onClose: () -> U
             val searching = input.query.isNotBlank()
             if (!searching) {
                 PrimaryScrollableTabRow(FoodTab.entries.indexOf(input.tab), edgePadding = 8.dp) {
-                    FoodTab.entries.forEach { t -> Tab(t == input.tab, { vm.tab(t) }, text = { Text(t.label) }) }
+                    FoodTab.entries.forEach { t -> Tab(t == input.tab, { vm.tab(t) }, text = { FitText(t.label) }) }
                 }
             }
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -189,7 +191,7 @@ private fun SearchRow(query: String, vm: FoodPickerViewModel) {
         OutlinedTextField(
             query,
             vm::query,
-            placeholder = { Text("Search foods") },
+            placeholder = { Text("Search foods", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
