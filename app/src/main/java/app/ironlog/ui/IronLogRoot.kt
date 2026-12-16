@@ -125,6 +125,7 @@ import app.ironlog.ui.nav.RecipeEditorRoute
 import app.ironlog.ui.nav.RoutineEditorRoute
 import app.ironlog.ui.nav.RoutinePreviewRoute
 import app.ironlog.ui.nav.RunDetailRoute
+import app.ironlog.ui.nav.HealthNoticeRoute
 import app.ironlog.ui.nav.SamsungChecklistRoute
 import app.ironlog.ui.nav.SessionDetailRoute
 import app.ironlog.ui.nav.SettingsRoute
@@ -143,6 +144,8 @@ import app.ironlog.ui.run.LiveRunScreen
 import app.ironlog.ui.run.PreRunScreen
 import app.ironlog.ui.run.RunDetailScreen
 import app.ironlog.ui.run.SamsungChecklistScreen
+import app.ironlog.ui.settings.HealthNoticeGate
+import app.ironlog.ui.settings.HealthNoticeScreen
 import app.ironlog.ui.settings.BackupScreen
 import app.ironlog.ui.settings.PlateCalculatorScreen
 import app.ironlog.ui.settings.PlatesScreen
@@ -169,6 +172,8 @@ private val FoodTab = TopTab(FoodRoute, R.string.tab_food, Icons.Default.Restaur
 fun IronLogRoot(vm: RootViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val settings = state.settings ?: return // DataStore still loading: render nothing for a frame
+    // Before anything else, once per install: nothing below (resume, widget or file links) runs until it's accepted.
+    if (!settings.healthNoticeAccepted) return HealthNoticeGate(onAccept = vm::acceptHealthNotice)
     val nav = rememberNavController()
     val start = remember { if (settings.onboardingDone) HomeRoute else OnboardingRoute }
     var resumeChecked by rememberSaveable { mutableStateOf(false) }
@@ -374,6 +379,7 @@ private fun androidx.navigation.NavGraphBuilder.settingsGraph(nav: NavHostContro
             onAiReview = { nav.navigate(AiReviewSettingsRoute) },
             onSamsung = { nav.navigate(SamsungChecklistRoute) },
             onGpsDiagnostics = { nav.navigate(GpsDiagnosticsRoute) },
+            onHealthNotice = { nav.navigate(HealthNoticeRoute) },
         )
     }
 }
@@ -383,6 +389,7 @@ private fun androidx.navigation.NavGraphBuilder.settingsPages(nav: NavHostContro
     bodyGraph(nav, back)
     composable<CardioEntryRoute> { CardioEntryScreen(onBack = back, onSaved = back) }
     composable<SamsungChecklistRoute> { SamsungChecklistScreen(onBack = back) }
+    composable<HealthNoticeRoute> { HealthNoticeScreen(onBack = back) }
     composable<GpsDiagnosticsRoute> { GpsDiagnosticsScreen(onBack = back) }
     composable<PlatesRoute> { PlatesScreen(onBack = back) }
     composable<PlateCalculatorRoute> { PlateCalculatorScreen(onBack = back) }

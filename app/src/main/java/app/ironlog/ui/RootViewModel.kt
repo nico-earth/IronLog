@@ -43,7 +43,7 @@ data class RootState(
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class RootViewModel @Inject constructor(
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
     private val workouts: WorkoutRepository,
     exercises: ExerciseRepository,
     restTimer: RestTimerController,
@@ -82,6 +82,11 @@ class RootViewModel @Inject constructor(
         workoutLimit.checkNow()
         workoutLimit.schedule()
         return workouts.getInProgress()?.id
+    }
+
+    /** The one-time health and safety notice was read: never shown at launch again. */
+    fun acceptHealthNotice() {
+        viewModelScope.launch { settingsRepository.setHealthNoticeAccepted(true) }
     }
 
     /** Home widget's Start (M5): starts the next routine if needed and says where to go. */

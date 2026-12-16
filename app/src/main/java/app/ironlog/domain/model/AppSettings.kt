@@ -40,6 +40,8 @@ data class AppSettings(
     /** Debug builds only: runs read a recorded GPX track instead of real GPS (SPEC §11 debug menu). */
     val debugGpsPlayback: Boolean = false,
     val onboardingDone: Boolean = false,
+    /** The one-time health and safety notice was accepted (shown before anything else, once per install). */
+    val healthNoticeAccepted: Boolean = false,
     /** Meal logger (MEAL-LOGGER-SPEC §4.7, Dec 2026). */
     val food: FoodSettings = FoodSettings(),
 )

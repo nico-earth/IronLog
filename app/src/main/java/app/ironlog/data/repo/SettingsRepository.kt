@@ -50,6 +50,7 @@ class SettingsRepository @Inject constructor(
         val STREAK_MIN = intPreferencesKey("streakMinSessions")
         val THEME = stringPreferencesKey("themeMode")
         val ONBOARDING_DONE = booleanPreferencesKey("onboardingDone")
+        val HEALTH_NOTICE = booleanPreferencesKey("healthNoticeAccepted")
         val GPS_AUTO_PAUSE = booleanPreferencesKey("gpsAutoPause")
         val GPS_AUDIO_CUES = booleanPreferencesKey("gpsAudioCues")
         val MAP_TILES = booleanPreferencesKey("mapTiles")
@@ -110,6 +111,7 @@ class SettingsRepository @Inject constructor(
             streakMinSessions = this[Keys.STREAK_MIN] ?: d.streakMinSessions,
             themeMode = enumOr(this[Keys.THEME], d.themeMode),
             onboardingDone = this[Keys.ONBOARDING_DONE] ?: d.onboardingDone,
+            healthNoticeAccepted = this[Keys.HEALTH_NOTICE] ?: d.healthNoticeAccepted,
             gpsAutoPause = this[Keys.GPS_AUTO_PAUSE] ?: d.gpsAutoPause,
             gpsAudioCues = this[Keys.GPS_AUDIO_CUES] ?: d.gpsAudioCues,
             mapTiles = this[Keys.MAP_TILES] ?: d.mapTiles,
@@ -199,6 +201,7 @@ class SettingsRepository @Inject constructor(
     suspend fun setStreakMinSessions(v: Int) = dataStore.edit { it[Keys.STREAK_MIN] = v }
     suspend fun setTheme(v: ThemeMode) = dataStore.edit { it[Keys.THEME] = v.name }
     suspend fun setOnboardingDone(v: Boolean) = dataStore.edit { it[Keys.ONBOARDING_DONE] = v }
+    suspend fun setHealthNoticeAccepted(v: Boolean) = dataStore.edit { it[Keys.HEALTH_NOTICE] = v }
     suspend fun setGpsAutoPause(v: Boolean) = dataStore.edit { it[Keys.GPS_AUTO_PAUSE] = v }
     suspend fun setGpsAudioCues(v: Boolean) = dataStore.edit { it[Keys.GPS_AUDIO_CUES] = v }
     suspend fun setMapTiles(v: Boolean) = dataStore.edit { it[Keys.MAP_TILES] = v }

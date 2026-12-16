@@ -153,6 +153,7 @@ fun SettingsScreen(
     onAiReview: () -> Unit,
     onSamsung: () -> Unit,
     onGpsDiagnostics: () -> Unit,
+    onHealthNotice: () -> Unit,
     vm: SettingsViewModel = hiltViewModel(),
 ) {
     val s by vm.settings.collectAsStateWithLifecycle()
@@ -325,6 +326,7 @@ fun SettingsScreen(
             SectionHeader("Appearance")
             ChoiceField("Theme", st.themeMode, ThemeMode.entries, { it.name.lowercase().replaceFirstChar(Char::uppercase) }, vm::theme)
             SectionHeader("About")
+            LinkRow("Health and safety", onHealthNotice, "What the app's numbers are, and aren't")
             Text(
                 listOf(
                     "IronLog ${BuildConfig.VERSION_NAME}",

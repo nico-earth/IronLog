@@ -28,4 +28,15 @@
     <string name="widget_loading">IronLog</string>
     <string name="widget_description">Next workout from your program, one tap to start</string>
     <string name="tile_rest_timer">Rest timer</string>
+    <!-- Health and safety notice: shown once before first use, and in Settings → About. -->
+    <string name="health_notice_title">Health and safety</string>
+    <string name="health_notice_intro">IronLog is a fitness log. It is not medical advice and not a medical device.</string>
+    <string name="health_notice_doctor">Talk to a doctor before starting a new training or eating plan, especially if you have a medical condition or an injury, are pregnant or breastfeeding, or take medication.</string>
+    <string name="health_notice_training">Weight steps, swap suggestions, estimated maxes and rest times come from simple rules, not from a coach. Use good form and a spotter for heavy lifts. Stop if you feel pain, dizziness, chest pain or shortness of breath.</string>
+    <string name="health_notice_targets">Calorie and macro targets are estimates from a formula. They are not suitable for under-18s, pregnancy or breastfeeding, eating disorders, diabetes or any medical diet.</string>
+    <string name="health_notice_food">Food values can be wrong, whether they come from the built-in list, Open Food Facts, label reading or an AI photo estimate. Allergens are not tracked: always read the package.</string>
+    <string name="health_notice_estimates">Calories burnt, steps, body fat, GPS distance and pace are estimates. AI answers can be wrong and are not advice.</string>
+    <string name="health_notice_runs">On outdoor runs, watch traffic and your surroundings, and don\'t look at your phone while running.</string>
+    <string name="health_notice_warranty">IronLog comes with no warranty. You use it at your own risk.</string>
+    <string name="health_notice_accept">I understand</string>
 </resources>

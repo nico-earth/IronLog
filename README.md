@@ -1,5 +1,17 @@
 # IronLog
 
+## Disclaimer
+
+**Personal Project & "As-Is" Software**  
+- This application was developed for personal use and is provided publicly "as is," without warranties or guarantees of any kind, express or implied. 
+- By cloning, modifying, deploying, or using this software, you assume full responsibility and risk for any outcomes, including software bugs, inaccurate metrics, or loss of logged data.
+
+**Not Medical, Fitness, or Nutritional Advice**  
+- The workout logs, running metrics, and meal-tracking features in this repository are for **personal tracking and informational purposes only**. 
+- Nothing in this software constitutes professional medical, fitness, or dietary advice. 
+- Always consult a qualified healthcare professional before beginning a new exercise regimen or making significant changes to your diet. 
+- Use of this application is entirely **at your own risk**.
+
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/banner-light.png">
   <img alt="IronLog: workout logger, GPS runs and meal logger" src="docs/screenshots/banner-dark.png" width="100%">
@@ -58,8 +70,37 @@ Everything stays on the phone. The only network use is:
 - Exercise list and photos: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense).
 - Generic foods: [USDA FoodData Central](https://fdc.nal.usda.gov), SR Legacy (public domain).
 - Label reading models: [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) PP-OCRv5 mobile (Apache-2.0).
+- Label reading engine: [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT).
+- Product data: © [Open Food Facts](https://world.openfoodfacts.org) contributors, under the
+  [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 - Maps: [OpenFreeMap](https://openfreemap.org) · © [OpenMapTiles](https://www.openmaptiles.org) ·
   © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+## Health and safety
+
+IronLog is a fitness log. It is **not medical advice and not a medical device**, and it isn't meant to diagnose, treat
+or prevent any condition. The app shows a short version of this notice before first use (and in Settings → About).
+
+- **Talk to a doctor first** before starting a new training or eating plan, especially if you have a heart, blood
+  pressure or other medical condition, an injury, are pregnant or breastfeeding, or take medication.
+- **Training suggestions are simple rules, not coaching.** Weight steps, swap alternatives, estimated 1RM and rest
+  times are worked out by formulas. Use good form and a spotter for heavy lifts, and stop if you feel pain, dizziness,
+  chest pain or shortness of breath.
+- **Calorie and macro targets are estimates** from the Mifflin-St Jeor formula. They are not suitable for under-18s,
+  pregnancy or breastfeeding, eating disorders, diabetes or any medical diet. Very low calorie intake needs medical
+  supervision.
+- **Food data can be wrong.** USDA values, Open Food Facts (edited by volunteers), label reading on the phone and AI
+  photo estimates can all contain errors. **Allergens are not tracked:** always read the package.
+- **Other numbers are estimates too:** calories burnt, steps, body fat, GPS distance, pace and climb.
+- **AI features are opt-in.** Their answers come from Claude and can be wrong. Using them sends the data you choose to
+  Anthropic with your own API key, under Anthropic's terms, and the API may charge you.
+- **On outdoor runs**, watch traffic and your surroundings, and don't look at your phone while running.
+- **Your data lives only on your phone.** Uninstalling the app or clearing its data deletes it: make backups
+  (Settings → Backup & import).
+- **No warranty; use at your own risk.** IronLog is provided "as is" under the MIT License. The authors are not liable
+  for any injury, illness, data loss or other damage that comes from using it.
+- **Trademarks:** Jefit, Adidas Running, Samsung, Health Connect, Claude, Open Food Facts and other names belong to
+  their owners. IronLog is not affiliated with or endorsed by any of them.
 
 ## License
 

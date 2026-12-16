@@ -94,5 +94,6 @@ const val CREATED_EXERCISE_KEY = "created_exercise_id"
 @Serializable data class CardioEntryRoute(val programDayId: Long = 0)
 
 @Serializable object SamsungChecklistRoute
+@Serializable object HealthNoticeRoute
 
 @Serializable object GpsDiagnosticsRoute
