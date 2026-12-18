@@ -178,7 +178,14 @@ fun FinishScreen(onBack: () -> Unit, onDone: () -> Unit, vm: FinishViewModel = h
             if (s.hasRoutine) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
                     Checkbox(checked = state.updateRoutine, onCheckedChange = vm::setUpdateRoutine)
-                    Text("Update routine with today's weights/reps")
+                    Column {
+                        Text("Update routine with today's changes")
+                        Text(
+                            "Weights, reps, order, and exercises you added or deleted",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             BigButton("Save workout", onClick = { vm.save(onDone) }, enabled = !state.saving, modifier = Modifier.fillMaxWidth())

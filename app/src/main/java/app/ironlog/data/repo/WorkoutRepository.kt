@@ -6,6 +6,8 @@ import app.ironlog.data.db.ExerciseDao
 import app.ironlog.data.db.IronLogDatabase
 import app.ironlog.data.db.ProgramDao
 import app.ironlog.data.db.RoutineDao
+import app.ironlog.data.db.RoutineEntity
+import app.ironlog.data.db.RoutineExerciseEntity
 import app.ironlog.data.db.RoutineSetEntity
 import app.ironlog.data.db.SessionDao
 import app.ironlog.data.db.SessionEntity
@@ -18,6 +20,7 @@ import app.ironlog.domain.calc.PrHit
 import app.ironlog.domain.calc.Prefill
 import app.ironlog.domain.calc.ProgramScheduler
 import app.ironlog.domain.calc.Progression
+import app.ironlog.domain.calc.RoutineWriteBack
 import app.ironlog.domain.calc.SetTarget
 import app.ironlog.domain.calc.Sides
 import app.ironlog.domain.calc.StatSet
@@ -424,7 +427,7 @@ class WorkoutRepository @Inject constructor(
     }
 
     /**
-     * Finish (F4.8): mark FINISHED, recompute PR flags (F9.2), optionally write today's weights into the routine, and
+     * Finish (F4.8): mark FINISHED, recompute PR flags (F9.2), optionally write today's changes into the routine, and
      * advance the active program's rotation when this session matches the current day (F3.4).
      */
     suspend fun finish(sessionId: Long, notes: String?, effort: Int?, updateRoutine: Boolean) {
@@ -473,8 +476,11 @@ class WorkoutRepository @Inject constructor(
                 updatedAt = now,
             ),
         )
-        full.session.routineId?.let { routineDao.markPerformed(it, now) }
-        if (updateRoutine) writeBackToRoutine(full)
+        full.session.routineId?.let { id ->
+            val routine = routineDao.getById(id) // before markPerformed: its updatedAt tells whether it was edited meanwhile
+            routineDao.markPerformed(id, now)
+            if (updateRoutine && routine != null) writeBackToRoutine(full, routine)
+        }
         dropUnloggedSets(full)
         advanceProgramIfMatches(full.session)
         progress.recomputePrs(full.exercises.map { it.sessionExercise.exerciseId }.distinct())
@@ -491,30 +497,64 @@ class WorkoutRepository @Inject constructor(
         }
     }
 
-    private suspend fun writeBackToRoutine(full: SessionFull) {
-        for (ex in full.exercises.filterNot { it.sessionExercise.isSwappedOut }) {
-            val reId = ex.sessionExercise.routineExerciseId
-            val re = reId?.let { routineDao.getExercise(it) }
-            val done = ex.sets.filter { it.isCompleted }.sortedBy { it.setIndex }
-            if (reId == null || re?.exerciseId != ex.sessionExercise.exerciseId || done.isEmpty()) continue
-            val old = routineDao.setsOf(reId)
-            routineDao.deleteSetsOf(reId)
-            routineDao.insertSets(
-                done.mapIndexed { i, s ->
-                    val o = old.getOrNull(i)
-                    val fixedReps = o?.targetRepsMin != null && o.targetRepsMin == o.targetRepsMax
-                    RoutineSetEntity(
-                        routineExerciseId = reId,
-                        setIndex = i,
-                        setType = s.setType,
-                        targetRepsMin = if (fixedReps || o == null) s.reps else o.targetRepsMin,
-                        targetRepsMax = if (fixedReps || o == null) s.reps else o.targetRepsMax,
-                        targetWeightKg = s.weightKg,
-                        targetRpe = o?.targetRpe,
-                    )
-                },
-            )
+    /** Today's sets, added and deleted exercises, order and supersets go into the routine ([RoutineWriteBack]). */
+    private suspend fun writeBackToRoutine(full: SessionFull, routine: RoutineEntity) {
+        val cards = full.exercises.sortedBy { it.sessionExercise.sortOrder }
+        val slots = routineDao.exercisesOf(routine.id)
+        val plan = RoutineWriteBack.plan(
+            cards = cards.map { c ->
+                val se = c.sessionExercise
+                RoutineWriteBack.Card(se.routineExerciseId, se.exerciseId, se.supersetGroup, c.sets.any { it.isCompleted }, se.isSwappedOut)
+            },
+            slots = slots.map { RoutineWriteBack.Slot(it.id, it.exerciseId, it.supersetGroup) },
+            keepMissing = routine.updatedAt > full.session.startedAt,
+        )
+        val kept = plan.mapNotNull { it.slotId }.toSet()
+        routineDao.deleteExercises(slots.map { it.id }.filter { it !in kept })
+        plan.forEachIndexed { i, line ->
+            val card = line.card?.let { cards[it] }
+            val slot = slots.firstOrNull { it.id == line.slotId }
+            if (slot != null) {
+                routineDao.updateExercise(slot.copy(sortOrder = i, supersetGroup = line.supersetGroup))
+                val same = card != null && !card.sessionExercise.isSwappedOut && card.sessionExercise.exerciseId == slot.exerciseId
+                if (same) writeBackSets(slot.id, card.sets)
+            } else if (card != null) {
+                val added = RoutineExerciseEntity(
+                    routineId = routine.id,
+                    exerciseId = card.sessionExercise.exerciseId,
+                    sortOrder = i,
+                    supersetGroup = line.supersetGroup,
+                    restSec = card.sessionExercise.restSec,
+                )
+                writeBackSets(routineDao.insertExercise(added), card.sets)
+            }
         }
+    }
+
+    /** Today's logged sets become the slot's sets; with nothing logged they stay as they were. */
+    private suspend fun writeBackSets(reId: Long, sets: List<SetLogEntity>) {
+        val done = sets.filter { it.isCompleted }.sortedBy { it.setIndex }
+        if (done.isEmpty()) return
+        val old = routineDao.setsOf(reId)
+        routineDao.deleteSetsOf(reId)
+        routineDao.insertSets(
+            done.mapIndexed { i, s ->
+                val o = old.getOrNull(i)
+                val fixedReps = o?.targetRepsMin != null && o.targetRepsMin == o.targetRepsMax
+                RoutineSetEntity(
+                    routineExerciseId = reId,
+                    setIndex = i,
+                    setType = s.setType,
+                    targetRepsMin = if (fixedReps || o == null) s.reps else o.targetRepsMin,
+                    targetRepsMax = if (fixedReps || o == null) s.reps else o.targetRepsMax,
+                    targetWeightKg = s.weightKg,
+                    targetRpe = o?.targetRpe,
+                    // Not today's: the next workout takes times and distances from history (left/right included).
+                    targetDurationSec = o?.targetDurationSec,
+                    targetDistanceM = o?.targetDistanceM,
+                )
+            },
+        )
     }
 
     private suspend fun advanceProgramIfMatches(session: SessionEntity) {
